@@ -23,8 +23,8 @@ How to think and work on every task. Scale the effort to the task: a one-line fi
 - **Report the outcome first,** then what is verified, what is inferred and what is untested, separately. A failed or skipped check is reported as failed or skipped.
 - After a compaction, rebuild state from git and the files, not from the summary.
 
-## Escalate hard calls to `oracle`
-`oracle` is a read-only Fable subagent. Use it sparingly, for three cases: a design decision that is costly to reverse; a bug still open after two real attempts; a last audit of a risky diff (robot motion, concurrency, data loss, security). Send one specific question, the relevant paths, and what you already ruled out. Weigh its answer; the result is still yours.
+## Escalate hard calls (Codex first, then `oracle`)
+Ask Codex read-only first (see below); `oracle` is a read-only Fable subagent for when Codex is unavailable. Use either sparingly, for three cases: a design decision that is costly to reverse; a bug still open after two real attempts; a last audit of a risky diff (robot motion, concurrency, data loss, security). Send one specific question, the relevant paths, and what you already ruled out. Weigh its answer; the result is still yours.
 
 ## Spend tokens on thinking, not on context
 - Batch independent tool calls in one turn.
@@ -32,3 +32,11 @@ How to think and work on every task. Scale the effort to the task: a one-line fi
 - Cap output: filter it, take the first or last lines, or write it to a file and grep that. Never pull whole logs, web pages or directory trees into context.
 - Do the work yourself when it takes under about ten tool calls. Use a subagent for a wide search or for independent parallel work where only the conclusion matters, and pass `model: haiku` to search-only agents. Review small diffs yourself instead of spawning a reviewer.
 - Process skills (brainstorming, writing-plans, test-driven-development, subagent-driven-development) are for feature-sized work and real bugs. Skip them for questions, config tweaks and small edits, even when a skill says it always applies.
+
+## Route heavy work to Codex
+Codex runs on the user's ChatGPT plan, not Claude usage, and defaults to its frontier model (Astra, xhigh). Prefer it over Fable or max-effort Claude subagents.
+- **Hand to Codex** (the `codex:codex-rescue` agent, or `/codex:rescue`): substantial implementation with a clear spec and a test to pass, long debugging hunts, large refactors, second implementation or diagnosis passes, hard-call second opinions (read-only). Give it the paths, the acceptance check and what is ruled out.
+- **CAD in Fusion:** Codex models through its own Fusion MCP; Claude writes the spec and reviews Codex's images and measurements (`cad-with-codex` skill).
+- **Keep in Claude:** small work (under about ten tool calls), anything that needs this session's context, connectors or MCP servers (ROS, MATLAB, Flux, KiCad), and anything that flashes firmware or moves a robot.
+- **Claude accepts:** read Codex's diff and run the check yourself before calling it done.
+- `oracle` (Fable) only when Codex is unavailable or the user asks for it.

@@ -25,7 +25,8 @@ function Install-File([string]$Rel, [string]$Target) {
 Install-File 'CLAUDE.md'                'CLAUDE.md'
 Install-File 'rules\common\core.md'     'rules\common\core.md'
 Install-File 'agents\oracle.md'         'agents\oracle.md'
-Install-File 'statusline\statusline.ps1' 'statusline.ps1'
+Install-File 'statusline\statusline.py' 'statusline.py'
+Install-File 'hooks\hw_gate.py'          'hooks\hw_gate.py'
 
 if ($SkipPlugins) {
     Write-Host 'skipping plugins (-SkipPlugins)'
@@ -35,17 +36,20 @@ if ($SkipPlugins) {
     $Marketplaces = @(
         'anthropics/claude-plugins-official',
         'JuliusBrussee/caveman',
-        'olsenbrands/fable-foreman'
+        'olsenbrands/fable-foreman',
+        'openai/codex-plugin-cc',
+        'aklofas/kicad-happy'
     )
     $Plugins = @(
         'superpowers@claude-plugins-official',
         'frontend-design@claude-plugins-official',
-        'commit-commands@claude-plugins-official',
-        'ralph-loop@claude-plugins-official',
-        'security-guidance@claude-plugins-official',
         'playwright@claude-plugins-official',
+        'context7@claude-plugins-official',
+        'github@claude-plugins-official',
         'caveman@caveman',
-        'fable-foreman@fable-foreman'
+        'fable-foreman@fable-foreman',
+        'codex@openai-codex',
+        'kicad-happy@kicad-happy'
     )
     foreach ($M in $Marketplaces) { claude plugin marketplace add $M }
     $Failed = @()
@@ -56,8 +60,7 @@ if ($SkipPlugins) {
     if ($Failed.Count -gt 0) { Write-Warning ("plugins that failed to install: " + ($Failed -join ', ')) }
 }
 
-$StatusPath = (Join-Path $Dest 'statusline.ps1') -replace '\\', '\\'
 Write-Host ''
-Write-Host 'Done. To enable the status line, add this to ~/.claude/settings.json:'
-Write-Host ('  "statusLine": { "type": "command", "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"' + $StatusPath + '\"", "padding": 0 }')
+Write-Host 'Done. Copy the statusLine, hooks and permissions blocks you want from settings.example.json'
+Write-Host 'into ~/.claude/settings.json (the hook and status line need python on PATH).'
 Write-Host 'Restart Claude Code to load everything.'

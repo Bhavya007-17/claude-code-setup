@@ -2,7 +2,6 @@
 # Installs this Claude Code setup into ~/.claude (macOS, Linux, WSL, Git Bash).
 # Any file it would replace is first backed up as <file>.bak-<timestamp>.
 # settings.json is never touched; see settings.example.json and the README.
-# The status line script is PowerShell, so it is only installed by install.ps1.
 # Usage: ./install.sh [--skip-plugins]
 set -u
 
@@ -24,13 +23,16 @@ install_file() {
 install_file CLAUDE.md            CLAUDE.md
 install_file rules/common/core.md rules/common/core.md
 install_file agents/oracle.md     agents/oracle.md
+install_file statusline/statusline.py statusline.py
+install_file hooks/hw_gate.py   hooks/hw_gate.py
 
 if [ "${1:-}" = "--skip-plugins" ]; then
   echo "skipping plugins (--skip-plugins)"
 elif ! command -v claude >/dev/null 2>&1; then
   echo "warning: claude CLI not on PATH; skipping plugins. Install Claude Code, then rerun." >&2
 else
-  for m in anthropics/claude-plugins-official JuliusBrussee/caveman olsenbrands/fable-foreman; do
+  for m in anthropics/claude-plugins-official JuliusBrussee/caveman olsenbrands/fable-foreman \
+           openai/codex-plugin-cc aklofas/kicad-happy; do
     claude plugin marketplace add "$m"
   done
   failed=""
@@ -49,4 +51,6 @@ else
 fi
 
 echo
-echo "Done. Restart Claude Code to load everything."
+echo "Done. Copy the statusLine, hooks and permissions blocks you want from settings.example.json"
+echo "into ~/.claude/settings.json (the hook and status line need python on PATH)."
+echo "Restart Claude Code to load everything."
